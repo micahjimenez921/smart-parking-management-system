@@ -4,9 +4,22 @@ A web-based Object-Oriented Parking Management System written in Java. It automa
 
 ---
 
-## Project Description
+## Student Information
 
-SmartPark is a capstone project for the Object-Oriented Programming course. It simulates the full lifecycle of a driver entering a parking facility, being assigned a slot, having their parking time tracked, paying the fee, and exiting.
+| | |
+|---|---|
+| **Full name** | MICAH A. JIMENEZ |
+| **Course** | Object-Oriented Software Development |
+| **Year and section** | MIT 1 |
+| **GitHub** | [micahjimenez921](https://github.com/micahjimenez921) |
+
+---
+
+## Project Overview
+
+**The problem:** small parking lots often track vehicles, time, and payments on paper. This leads to double-booked slots, wrong fees, lost tickets, and no record of income.
+
+**The purpose:** SmartPark is the individual capstone project for Object-Oriented Software Development. It replaces the paper process with one web application. It simulates the full lifecycle of a driver entering a parking facility, being assigned a slot, having their parking time tracked, paying the fee, and exiting.
 
 The system is built around Object-Oriented design principles (encapsulation, inheritance, polymorphism, and abstraction) and is modeled with UML diagrams (Use Case, Class, Sequence, and Activity).
 
@@ -35,7 +48,7 @@ Drivers can register themselves on the sign-in page. Staff accounts can only be 
 
 ---
 
-## Key Features
+## Features
 
 ### Parking operations
 - **Vehicle entry**: registers the vehicle type (car, motorcycle, or truck), plate number, and owner.
@@ -71,7 +84,7 @@ Drivers can register themselves on the sign-in page. Staff accounts can only be 
 
 ---
 
-## Technology Stack
+## Technologies Used
 
 | Layer | Technology |
 |---|---|
@@ -94,6 +107,53 @@ Drivers can register themselves on the sign-in page. Staff accounts can only be 
 | Decorator-style wrapping | `PenaltyFee` wraps any `FeeStrategy` and adds a flat penalty. |
 | Factory pattern | `VehicleFactory`, `PaymentFactory`, `SlotFactory`, and `UserFactory` build objects from the values sent by the browser. |
 | Repository pattern | `FileParkingRepository` and `FileUserRepository` keep file handling out of the business logic. |
+
+---
+
+## Software Design
+
+### System architecture
+
+SmartPark is a layered, client-server application. The browser pages talk to the Java server only through a JSON API, and the server code is split by responsibility.
+
+```
+Browser (HTML, CSS, JavaScript)
+        |  HTTP + JSON, session cookie
+        v
+api/        HttpServer endpoints + AccessGuard (checks the role on every request)
+        |
+service/    ParkingLot, AuthService, UserDirectory, EventLog   (business rules)
+        |
+model/ fee/ payment/ gate/ user/ security/   (objects and rules)
+        |
+storage/    ParkingRepository, UserRepository  -->  files in data/
+```
+
+- **Presentation layer:** the pages in `source_code/SmartParking/web`.
+- **API layer:** `api/` turns requests into calls on the services and checks permissions first.
+- **Service layer:** `ParkingLot` holds the parking rules (assign a slot, compute the fee, take payment, release the slot).
+- **Domain layer:** vehicles, slots, tickets, receipts, reservations, fee rules, payment methods, and users.
+- **Storage layer:** repository interfaces hide how data is saved, so files could be replaced by a database.
+
+### Design patterns
+
+| Pattern | Class(es) | Why it is used |
+|---|---|---|
+| Strategy | `FeeStrategy`, `HourlyFee`, `DailyCapFee` | Fee rules can be changed or added without editing `ParkingLot`. |
+| Decorator | `PenaltyFee` | Wraps any fee rule and adds the lost-ticket penalty. |
+| Template Method | `EWalletPayment` with `GCashPayment`, `PayMayaPayment` | The parent fixes the payment steps, and each wallet only supplies its name. |
+| Factory | `PaymentFactory`, `VehicleFactory`, `SlotFactory`, `UserFactory` | Objects are created from browser values in one place. |
+| Repository | `FileParkingRepository`, `FileUserRepository` | File handling stays out of the business logic. |
+
+### Object-oriented principles
+
+See [OOP Concepts Applied](#oop-concepts-applied) for the full table. In short: **encapsulation** (private slot state), **inheritance** (`Vehicle`, `ParkingSlot`, `User`, `EWalletPayment`), **polymorphism** (any `PaymentMethod` or `FeeStrategy` is used the same way), and **abstraction** (interfaces for payments, fees, and storage).
+
+SOLID in the code: **Open/Closed** (new fee rules and payment methods are new classes), **Dependency Inversion** (`ParkingLot` depends on `FeeStrategy` and `ParkingRepository`, not on concrete classes), **Single Responsibility** (separate classes for sign-in, sessions, password hashing, and the event log), and **Liskov Substitution** (every payment method and slot type can replace its parent).
+
+### UML diagrams
+
+The Use Case, Class, Sequence, and Activity diagrams are in [UML Diagrams](#uml-diagrams) below.
 
 ---
 
@@ -120,13 +180,14 @@ smart-parking-management-system/
 │       └── web/             # pages, styles, scripts, logo; vendor/ holds three.js and fonts
 ├── web_tests/               # browser tests for the web pages (Playwright)
 ├── data/                    # created when the system runs (not committed)
-├── UML_diagrams/            # activity, class, sequence, and use case diagrams
+├── UML_diagrams/            # activity, class, sequence, and use case diagrams (.drawio.png and .drawio)
+├── screenshots/             # pictures used in this README
 └── .gitignore
 ```
 
 ---
 
-## Setup / Execution Instructions
+## Installation and Setup Instructions
 
 **Requirements:** JDK 17 or newer, and VS Code with the Extension Pack for Java (any Java IDE also works).
 
@@ -228,10 +289,48 @@ What each one shows:
 - **Sequence:** park a vehicle, reserve a slot, and pay and leave.
 - **Activity:** one full visit in three lanes (driver, attendant, system), from sign in to leaving with a receipt.
 
+The October drawings were replaced. Their Google Drive links are kept below.
 
 ```
-SPMS UML DIAGRAMS - https://drive.google.com/drive/folders/1CZ6lhciMjMI0FgpjX9ZR17xJoOedUwNa?usp=sharing
+Activity Diagram - https://drive.google.com/file/d/1qCvfWEacayVQOiDpiswt9HcmbSzh8mZ2/view?usp=sharing
+Class Diagram - https://drive.google.com/file/d/1xnFcemooXX9RI9cOM4pxUOtNwubIkxb4/view?usp=drive_link
+Sequence Diagram - https://drive.google.com/file/d/1nI1CPg_d7qLd5hFDEZWrF4E8xKmXwD2z/view?usp=drive_link
+Usecase Diagram - https://drive.google.com/file/d/1fJ5VBUVPP-s7xM8wY9TlLhuA2bSJ6bVm/view?usp=drive_link
 ```
+
+---
+
+## Screenshots
+
+| | |
+|---|---|
+| **Sign-in** (animated 3D lot)<br>![Sign-in](screenshots/01-login.png) | **Dashboard** (parking map and slot details)<br>![Dashboard](screenshots/02-dashboard.png) |
+| **Vehicle entry** (ticket and gate)<br>![Vehicle entry](screenshots/03-vehicle-entry.png) | **Exit and payment** (checkout)<br>![Checkout](screenshots/04-checkout.png) |
+| **Tickets and payments**<br>![Tickets](screenshots/05-tickets.png) | **Reports** (administrator and attendant)<br>![Reports](screenshots/06-reports.png) |
+| **Settings** (administrator)<br>![Settings](screenshots/07-settings.png) | **Users** (administrator)<br>![Users](screenshots/08-users.png) |
+| **Driver page** (reservations, plates, payments)<br>![Driver](screenshots/09-driver.png) | |
+
+---
+
+## Known Limitations
+
+- **Demo payments only.** Card, GCash, and PayMaya are simulated. No real money moves and no payment service is called.
+- **Gates and sensors are simulated** on screen. There is no hardware connection.
+- **File storage, not a database.** Data is kept in text files in `data/`. This is fine for one lot but not for many users at once or many lots.
+- **One server, one lot.** The system manages a single parking facility and runs on one machine without HTTPS.
+- **Fees round up to whole hours**, and the daily cap is one rule for all slot types.
+- **Browser support.** Tested in Chromium-based browsers. The sign-in scene needs WebGL.
+
+---
+
+## Future Improvements
+
+- Store data in a database such as MySQL or PostgreSQL through a new repository class.
+- Connect real payment gateways and a license-plate camera for automatic entry.
+- Add an **Observer** (a `ParkingListener`) so the notification bell, email, and SMS react to parking events, and a **State** class for the gate.
+- Support several lots and branches, and monthly passes for regular drivers.
+- Add email or SMS reminders before a reservation expires.
+- Add HTTPS and deploy the system online.
 
 ---
 
